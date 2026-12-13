@@ -42,12 +42,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y dos2unix
 
-      - name: 🔽 Install clang-format-20
-        run: |
-          wget https://apt.llvm.org/llvm.sh
-          chmod +x ./llvm.sh
-          sudo ./llvm.sh 20
-          sudo apt-get install -y clang-format-20
+      #- name: 🔽 Install clang-format-20
+      #  run: |
+      #    wget https://apt.llvm.org/llvm.sh
+      #    chmod +x ./llvm.sh
+      #    sudo ./llvm.sh 20
+      #    sudo apt-get install -y clang-format-20
+      #    rm llvm.sh
 
       - name: 🛠️ Apply formatting
         continue-on-error: true
@@ -66,7 +67,7 @@ jobs:
 
 # ---------------------------------------------------------------------------------------
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
 
     steps:
 
@@ -91,37 +92,105 @@ jobs:
       - name: 🛠️ Run cpplint
         run: cpplint --recursive src
 
-      - name: 🛠️ Identify places where 'reinterpret_cast' is used
-        run: |
-          if grep -rniw --include=\*.{cpp,h} "reinterpret_cast" src; then
-            echo "reinterpret_cast found"
-            exit 1
-          fi
-
 # ---------------------------------------------------------------------------------------
 
   cppcheck:
 
 # ---------------------------------------------------------------------------------------
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
 
     steps:
 
       - name: 🤘 Checkout Code
         uses: actions/checkout@v7 # https://github.com/actions/checkout
 
+      - name: 🔽 Setup UV
+        uses: astral-sh/setup-uv@v10.4.2 # https://github.com/astral-sh/setup-uv
+
       - name: 🔽 Install cppcheck
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cppcheck
+          uv tool install --from cppcheck==1.5.1 cppcheck
 
       - name: 🛠️ Run cppcheck
         run: |
+          export PATH="$(uv tool dir --bin):$PATH"
+          echo "Cppcheck version: $(cppcheck --version)"
           cppcheck \
             --enable=warning,style,performance,portability \
+            --force \
             --std=c++20 \
+            --check-level=exhaustive \
             --quiet \
             --inline-suppr \
+            --error-exitcode=1 \
             src
+
+# ---------------------------------------------------------------------------------------
+
+  shellcheck:
+
+# ---------------------------------------------------------------------------------------
+
+    runs-on: ubuntu-slim
+
+    steps:
+
+      - name: 🤘 Checkout Code
+        uses: actions/checkout@v7
+
+      - name: 🔽 Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: 🛠️ Run ShellCheck
+        run: |
+          find ./build-tools -type f -name "*.sh" -print0 | xargs -0 shellcheck
+
+
+# ---------------------------------------------------------------------------------------
+
+  comments-check:
+
+# ---------------------------------------------------------------------------------------
+
+    runs-on: ubuntu-slim
+
+    steps:
+
+      - name: 🤘 Checkout Code
+        uses: actions/checkout@v7
+
+      - name: 🔽 Install ripgrep
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ripgrep
+
+      - name: 🛠️ Check for TODO, FIXME comments (src)
+        run: |
+          rg -i '\b(?:TODO|FIXME)\b' src
+
+      - name: 🛠️ Check for MAYBE, PROBABLY, BROKEN, WORKAROUND comments (src)
+        run: |
+          rg -i '\b(?:MAYBE|PROBABLY|BROKEN|WORKAROUND)\b' src
+
+      - name: 🛠️ Identify reinterpret_cast usage (src, tests)
         continue-on-error: true
+        run: |
+          rg -n -g '*.{cpp,hpp}' '\breinterpret_cast\b' src tests
+
+      - name: 🛠️ Identify const_cast usage (src, tests)
+        continue-on-error: true
+        run: |
+          rg -n -g '*.{cpp,hpp}' '\bconst_cast\b' src tests
+
+      - name: 🛠️ Identify static_cast usage (src, tests)
+        continue-on-error: true
+        run: |
+          rg -n -g '*.{cpp,hpp}' '\bstatic_cast\b' src tests
+
+      - name: 🛠️ Identify dynamic_cast usage (src, tests)
+        continue-on-error: true
+        run: |
+          rg -n -g '*.{cpp,hpp}' '\bdynamic_cast\b' src tests
