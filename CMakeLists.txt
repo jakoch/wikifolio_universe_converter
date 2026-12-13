@@ -58,6 +58,12 @@ configure_file("src/version.h.in" "version.h" @ONLY)
 include(SetupCompiler)
 include(ShowBuildTargetProperties)
 
+# Project-wide options shared by every target. They are attached to an
+# INTERFACE target instead of the global CMAKE_CXX_FLAGS, so each target
+# links them explicitly (see configure_project_options in SetupCompiler.cmake).
+add_library(wiuc_options INTERFACE)
+configure_project_options(wiuc_options)
+
 #-------------------------------------------------------------------
 # Settings for package Threads
 #-------------------------------------------------------------------
@@ -139,12 +145,14 @@ target_compile_definitions(wiuc
 
 target_compile_features(wiuc
   PUBLIC
-    cxx_std_20
-    $<$<CXX_COMPILER_ID:MSVC>:cxx_std_23>
+    cxx_std_23
 )
+
+apply_compiler_flags_to_target(wiuc)
 
 target_link_libraries(wiuc
     PRIVATE
+      wiuc_options
       ${xlsxio_read_LIBRARY}
       unofficial::minizip::minizip
       expat::expat
@@ -154,6 +162,8 @@ target_link_libraries(wiuc
       fmt::fmt
       Threads::Threads
 )
+
+show_build_target_properties(wiuc)
 
 #-------------------------------------------------------------------
 # Display Feature Summary
@@ -166,12 +176,6 @@ feature_summary(
   DESCRIPTION "[Build Summary]\n"
   FATAL_ON_MISSING_REQUIRED_PACKAGES
 )
-
-#-------------------------------------------------------------------
-# Display Target Properties
-#-------------------------------------------------------------------
-
-show_build_target_properties(wiuc)
 
 #-------------------------------------------------------------------
 # Install
@@ -220,12 +224,14 @@ if(BUILD_TESTS)
 
   target_compile_features(csv_format_test
     PRIVATE
-      cxx_std_20
-      $<$<CXX_COMPILER_ID:MSVC>:cxx_std_23>
+      cxx_std_23
   )
+
+  apply_compiler_flags_to_target(csv_format_test)
 
   target_link_libraries(csv_format_test
     PRIVATE
+      wiuc_options
       Catch2::Catch2WithMain
   )
 
@@ -258,12 +264,14 @@ if(BUILD_TESTS)
 
   target_compile_features(paths_test
     PRIVATE
-      cxx_std_20
-      $<$<CXX_COMPILER_ID:MSVC>:cxx_std_23>
+      cxx_std_23
   )
+
+  apply_compiler_flags_to_target(paths_test)
 
   target_link_libraries(paths_test
     PRIVATE
+      wiuc_options
       Catch2::Catch2WithMain
       fmt::fmt
   )
@@ -293,12 +301,14 @@ if(BUILD_TESTS)
 
   target_compile_features(convert_fixture_test
     PRIVATE
-      cxx_std_20
-      $<$<CXX_COMPILER_ID:MSVC>:cxx_std_23>
+      cxx_std_23
   )
+
+  apply_compiler_flags_to_target(convert_fixture_test)
 
   target_link_libraries(convert_fixture_test
     PRIVATE
+      wiuc_options
       Catch2::Catch2
       unofficial::sqlite3::sqlite3
   )
@@ -341,12 +351,14 @@ if(BUILD_TESTS)
 
   target_compile_features(error_paths_test
     PRIVATE
-      cxx_std_20
-      $<$<CXX_COMPILER_ID:MSVC>:cxx_std_23>
+      cxx_std_23
   )
+
+  apply_compiler_flags_to_target(error_paths_test)
 
   target_link_libraries(error_paths_test
     PRIVATE
+      wiuc_options
       Catch2::Catch2
   )
 

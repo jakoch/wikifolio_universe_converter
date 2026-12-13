@@ -24,3 +24,10 @@ ImplementationFileExtensions:
   - cpp
 CheckOptions:
   readability-function-cognitive-complexity.Threshold: "40"
+
+# Analyze only headers under include/ and not system headers.
+HeaderFilterRegex: '^src/.*'
+SystemHeaders: false
+
+# Use our .clang-format file when applying fixes.
+FormatStyle: file

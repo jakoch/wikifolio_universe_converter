@@ -1,5 +1,9 @@
-#
+# SPDX-FileCopyrightText: 2021-2026 Jens A. Koch
+# SPDX-License-Identifier: MIT
+
+#===================================================================
 # Show Build Target Properties
+#===================================================================
 #
 # Usage:
 # add_executable(my_exe WIN32 ${APP_SOURCES})

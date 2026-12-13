@@ -8,7 +8,7 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Set the path to the compile_commands.json file
-COMPILE_COMMANDS="${SCRIPT_DIR}/../out/build/clang20-x64-linux-rel/compile_commands.json"
+COMPILE_COMMANDS="${SCRIPT_DIR}/../out/build/clang22-x64-linux-rel/compile_commands.json"
 
 # Check if the compile_commands.json file exists
 if [ ! -f "$COMPILE_COMMANDS" ]; then

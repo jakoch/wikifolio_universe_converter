@@ -52,11 +52,8 @@ namespace
     {
     public:
         explicit ScratchDir(std::string const & label)
+            : path(next_path(label))
         {
-            // NOLINTNEXTLINE(misc-const-correctness)
-            static int counter = 0;
-            path = std::filesystem::temp_directory_path() / ("wiuc_test_" + label + "_" + std::to_string(++counter));
-
             // These take a non-const std::error_code&, so "ignored" cannot be const.
             // NOLINTNEXTLINE(misc-const-correctness)
             std::error_code ignored;
@@ -89,6 +86,14 @@ namespace
         { return std::filesystem::exists(scratch / name); }
 
     private:
+        // Returns a unique scratch path for one test case.
+        static std::filesystem::path next_path(std::string const & label)
+        {
+            // NOLINTNEXTLINE(misc-const-correctness)
+            static int counter = 0;
+            return std::filesystem::temp_directory_path() / ("wiuc_test_" + label + "_" + std::to_string(++counter));
+        }
+
         std::filesystem::path path;
     };
 
