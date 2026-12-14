@@ -12,6 +12,36 @@ All changes to the project will be documented in this file.
 
 - "It was a bright day in April, and the clocks were striking thirteen." - 1984
 
+## [1.2.0] - 2026-12-13
+
+## Added
+
+- LLVM source-based coverage report (`build-tools/coverage.sh`), producing an HTML and JSON report
+  for all test executables
+- cppcheck static analysis (`build-tools/cppcheck.sh`)
+- compiler setup options for AddressSanitizer, ThreadSanitizer, UndefinedBehaviorSanitizer and Clang CFI
+- clang-tidy now restricts diagnostics to the project headers (`HeaderFilterRegex`) and applies
+  `.clang-format` when fixing
+
+## Fixes
+
+- warning, hardening and sanitizer flags are applied per target instead of through global
+  `CMAKE_CXX_FLAGS`
+- the MSVC runtime library is derived from the vcpkg triplet
+- fixed the stale build directory in `build-tools/tidy.sh`
+- test scratch-directory helpers initialize their path in the constructor's initializer list
+  (cppcheck `useInitializationList`)
+
+## Changes
+
+- **the project now builds as C++23** (was C++20, with C++23 only for MSVC)
+- `cmake/SetupCompiler.cmake` is now a self-contained, reusable module that can be copied into other
+  projects (usage is documented at the top of the file)
+- vcpkg setup improvements: app-local dependencies and the CRT selection from the triplet
+- updated the vcpkg baseline
+- Dependabot ignores patch-level GitHub Actions updates
+- updated the devcontainer image
+
 ## [1.1.0] - 2026-09-30
 
 ## Added
@@ -117,7 +147,8 @@ All changes to the project will be documented in this file.
 
 <!-- Section for Reference Links -->
 
-[vNext]: https://github.com/jakoch/wikifolio_universe_converter/compare/v1.1.0...HEAD
+[vNext]: https://github.com/jakoch/wikifolio_universe_converter/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/jakoch/wikifolio_universe_converter/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/jakoch/wikifolio_universe_converter/compare/v1.0.10...v1.1.0
 [1.0.10]: https://github.com/jakoch/wikifolio_universe_converter/compare/v1.0.9...v1.0.10
 [1.0.9]: https://github.com/jakoch/wikifolio_universe_converter/compare/v1.0.8...v1.0.9

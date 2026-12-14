@@ -69,6 +69,8 @@ jobs:
 
       - name: 🛠️ Build API Documentation
         run: |
+          # Doxygen does not create the nested OUTPUT_DIRECTORY itself.
+          mkdir -p docs/doxygen
           doxygen doxygen.conf
 
       - name: 🔼 Upload Documentation Artifact
