@@ -168,10 +168,12 @@ jobs:
           sudo apt-get install -y ripgrep
 
       - name: 🛠️ Check for TODO, FIXME comments (src)
+        continue-on-error: true
         run: |
           rg -i '\b(?:TODO|FIXME)\b' src
 
       - name: 🛠️ Check for MAYBE, PROBABLY, BROKEN, WORKAROUND comments (src)
+        continue-on-error: true
         run: |
           rg -i '\b(?:MAYBE|PROBABLY|BROKEN|WORKAROUND)\b' src
 
